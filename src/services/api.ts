@@ -1,5 +1,9 @@
 // src/services/api.ts
-const API_URL = 'http://localhost:8000/api';
+
+// Use environment variable for API URL
+// In dev: .env → VITE_API_URL=http://localhost:8000/api
+// In prod (Vercel): set VITE_API_URL=https://portfoliobackend-8lxx.onrender.com/api
+const API_URL = import.meta.env.VITE_API_URL;
 
 export const fetchProjects = async (category = 'all') => {
   try {
@@ -9,21 +13,16 @@ export const fetchProjects = async (category = 'all') => {
     
     console.log('Fetching from URL:', url);
     const response = await fetch(url);
-    
+
     if (!response.ok) {
       throw new Error(`Failed to fetch projects: ${response.status} ${response.statusText}`);
     }
-    
+
     const data = await response.json();
     console.log('API response data:', data);
-    
+
     // Handle paginated response from Django REST Framework
-    if (data.results !== undefined) {
-      console.log('Detected paginated response, returning results array');
-      return data.results;
-    }
-    
-    return data;
+    return data.results ?? data;
   } catch (error) {
     console.error('Error in fetchProjects:', error);
     throw error;
@@ -46,21 +45,16 @@ export const fetchResearch = async (featured = false) => {
     
     console.log('Fetching research from URL:', url);
     const response = await fetch(url);
-    
+
     if (!response.ok) {
       throw new Error(`Failed to fetch research: ${response.status} ${response.statusText}`);
     }
-    
+
     const data = await response.json();
     console.log('Research API response data:', data);
-    
-    // Handle paginated response from Django REST Framework
-    if (data.results !== undefined) {
-      console.log('Detected paginated response, returning results array');
-      return data.results;
-    }
-    
-    return data;
+
+    // Handle paginated response
+    return data.results ?? data;
   } catch (error) {
     console.error('Error in fetchResearch:', error);
     throw error;
